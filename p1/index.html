@@ -87,7 +87,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
   <fieldset><legend>出題する単語</legend><div class="seg" data-k="scope"><button data-v="all">全部から</button><button data-v="book">単語帳の単語</button><button data-v="new">まだ出ていない</button><button data-v="one">あと1回で覚える</button><button data-v="rev">間違えた単語</button><button data-v="star">★の単語</button></div></fieldset>
   <fieldset id="rangeBox"><legend><label for="range">単語帳の範囲</label></legend><select id="range"></select></fieldset>
   <fieldset><legend>問題数</legend><div class="seg" data-k="count"><button data-v="10">10問</button><button data-v="20">20問</button><button data-v="50">50問</button></div></fieldset>
-  <fieldset><legend>日本語訳のふりがな</legend><div class="seg" data-k="ruby"><button data-v="1">あり</button><button data-v="0">なし</button></div></fieldset>
+  <fieldset><legend>日本語訳のふりがな</legend><div class="seg" data-k="kana"><button data-v="1">あり</button><button data-v="0">なし</button></div></fieldset>
   <fieldset id="autoBox"><legend>発音を自動で流す</legend><div class="seg" data-k="auto"><button data-v="1">あり</button><button data-v="0">なし</button></div></fieldset>
   <button class="main" id="start"></button>
  </div>
@@ -114,10 +114,10 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
  <button id="reset" class="gap">記録を消して最初から</button></div></section>
 <p id="note"></p>
 </main>
-<script src="words.js"></script>
+<script src="words.js"></script><script src="snd.js"></script>
 <script>{
 // 更新のたびに番号と日付(日本時間)を変える
-const VERSION='11',UPDATED='2026年12月31日';
+const VERSION='12',UPDATED='2026年12月31日';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,ja,ex,yomi,tr,try_]=l.split('|'),y=s=>s?s.split(','):[];return{w,ja,ex,yomi:y(yomi),tr:tr?{ja:tr,yomi:y(try_)}:null,pos}}));
 for(const x of all)x.key=x.pos==='熟語'?'熟語':x.w[0].toUpperCase();
@@ -129,9 +129,9 @@ const af={};for(const[t,k,ja,yomi,ws]of AFFIX)for(const w of ws.split(','))(af[w
 const KEY='eiken-p1',F_OK=['all','bookAll','star','rev','ok','new'];
 // rec.w[単語] = {t:最終回答時刻, n:出題回数, c:正解数, k:連続正解, r:復習待ち}
 // rec.s[単語] = ★の印。+秒 は付けた時刻、-秒 は外した時刻(新しいほうが勝つ)
-let rec={v:1,reset:0,w:{},s:{}},set={mode:'ej',scope:'all',count:'10',ruby:'1',auto:'0',range:'all',filter:'all'},view='home',Q=null,ref=null,dirty=false,busy=false;
+let rec={v:1,reset:0,w:{},s:{}},set={mode:'ej',scope:'all',count:'10',kana:'0',auto:'0',range:'all',filter:'all'},view='home',Q=null,ref=null,dirty=false,busy=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){rec=s.rec||rec;set={...set,...s.set};if(!F_OK.includes(set.filter))set.filter='all'}}catch{}
-const jp=x=>{let i=0;return esc(x.ja).replace(/[一-龠々]+/g,k=>{const y=x.yomi[i++];return set.ruby==='1'&&y?`<ruby>${k}<rt>${esc(y)}</rt></ruby>`:k})};
+const jp=x=>{let i=0;return esc(x.ja).replace(/[一-龠々]+/g,k=>{const y=x.yomi[i++];return set.kana==='1'&&y?`<ruby>${k}<rt>${esc(y)}</rt></ruby>`:k})};
 const merge=(a,b)=>{const reset=Math.max(a.reset||0,b.reset||0),w={};
  for(const s of[a.w||{},b.w||{}])for(const k in s)if(s[k].t>reset&&(!w[k]||s[k].t>w[k].t))w[k]=s[k];const st={...a.s};for(const k in b.s||{})if(Math.abs(b.s[k])>Math.abs(st[k]||0))st[k]=b.s[k];
  const dd={};let m;for(const s of[a,b]){for(const k in s.d||{}){const x=s.d[k],y=dd[k];if(x.t>reset)dd[k]=y?{a:Math.max(x.a,y.a),k:Math.max(x.k,y.k),t:Math.max(x.t,y.t)}:x}if(s.m?.t>reset&&!(m?.b>=s.m.b))m=s.m}
@@ -154,12 +154,27 @@ const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>';
 function mark(b,w){b.dataset.star=w;b.setAttribute('aria-pressed',star(by[w]));b.setAttribute('aria-label',w+(star(by[w])?'の★を外す':'に★を付ける'))}
 function flip(w){const t=Math.max(Math.floor(Date.now()/1000),Math.abs(rec.s?.[w]||0)+1);rec.s={...rec.s,[w]:star(by[w])?-t:t};save();push();document.querySelectorAll('[data-star]').forEach(b=>b.dataset.star===w&&mark(b,w))}
-const canSay=()=>!!(synth||tts);
+// 音声ファイル(GitHubに置いた版だけ)。window.SND = [[ファイル名,[種類|単語,バイト数,…]],…]。読みこんだら clip[読む文字] に入れ、端末の読み上げより先に使う
+const clip=new Map(),player=window.SND?new Audio():null;let cued='',link='';
+function cue(text){if(cued===text)return;const b=clip.get(text);if(!b)return;if(link)URL.revokeObjectURL(link);link=URL.createObjectURL(b);player.src=link;player.load();cued=text}
+let loading=false;async function sounds(){if(!player||loading)return;loading=true;await load();loading=false}
+async function load(){let box=null,n=0,got=false;try{box=await caches.open(KEY+'-snd');const keep=new Set(SND.map(p=>p[0]));for(const q of await box.keys())if(!keep.has(q.url.split('/').pop()))await box.delete(q)}catch{}
+ for(const[name,items]of SND){n++;if(clip.has(name))continue;try{let a=await box?.match(name);if(!a){got=true;note(`音声をこの端末に入れています(${n} / ${SND.length})。`);a=await fetch(name);if(!a.ok)throw 0;try{await box?.put(name,a.clone())}catch{}}
+  const b=await a.blob();let at=0;for(let i=0;i<items.length;i+=2){const k=items[i],x=by[k.slice(2)];if(x)clip.set(k[0]==='w'?x.w:plain(x),b.slice(at,at+items[i+1],'audio/mpeg'));at+=items[i+1]}clip.set(name,null);
+  if(view==='quiz'&&player.paused&&Q)cue(Q.ws[Q.i])}
+  catch{note('音声をまだ全部は入れられていません。電波のある所で開くと、続きを入れます。');return}}
+ if(got)note('音声の準備ができました。電波がなくても鳴ります。')}
+addEventListener('online',()=>sounds());
+const canSay=()=>!!(synth||tts||player);
 const plain=x=>x.ex.replace(/\*/g,'');
-function hush(){turn++;clearTimeout(wait);if(synth&&(synth.speaking||synth.pending)){synth.cancel();cut=Date.now()}try{tts?.stop()}catch{}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
+function hush(){turn++;clearTimeout(wait);player?.pause();if(synth&&(synth.speaking||synth.pending)){synth.cancel();cut=Date.now()}try{tts?.stop()}catch{}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
 // iPhoneは消音モードだと読み上げも消すことがあるので、押された時点で「再生」の扱いにして、無音を1つ鳴らしておく
 let quiet=null;function loud(){if(!navigator.audioSession)return;try{navigator.audioSession.type='playback';if(!quiet){quiet=new Audio('data:audio/wav;base64,'+btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0'+'\x80'.repeat(400)));quiet.play().catch(()=>{quiet=null})}}catch{}}
-function say(text,b){// 同じものを読み上げている間にもう一度押されたら、止めずに最後まで鳴らす
+function say(text,b){ if(clip.get(text)){hush();const me=turn,end=()=>{if(me===turn)b?.classList.remove('on')};b?.classList.add('on');cue(text);player.onended=end;try{player.currentTime=0}catch{}
+  player.play().catch(e=>{if(me===turn&&e?.name!=='AbortError'){end();speak(text,b)}});return}
+ speak(text,b)}
+function speak(text,b){
+ // 同じものを読み上げている間にもう一度押されたら、止めずに最後まで鳴らす
  if(text===now.t&&Date.now()-now.at<6000&&b?.classList.contains('on'))return;
  hush();now={t:text,at:Date.now()};loud();const me=turn,end=()=>b?.classList.remove('on');b?.classList.add('on');
  const fail=()=>{if(me===turn){end();note('音が出ませんでした。消音モードと音量を確認して、もう一度押してください。')}};
@@ -222,7 +237,7 @@ function segs(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll(
 function quiz(){const x=by[Q.ws[Q.i]],d=Q.pick!==null,ej=Q.mode==='ej';$('prog').style.width=(Q.i+d)/Q.ws.length*100+'%';
  mark($('starQ'),x.w);$('missed').hidden=!missed(x);$('missed').textContent=`これまでに${missed(x)}回間違えた単語`;$('pos').textContent=`${Q.i+1} / ${Q.ws.length}問目・${x.pos}`;$('word').innerHTML=ej?esc(x.w):jp(x);$('word').className=ej?'word':'word ja';$('word').lang=ej?'en':'ja';
  $('opts').innerHTML=Q.o.map((w,i)=>{const good=d&&w===x.w,bad=d&&w===Q.pick&&!good;return`<button data-w="${esc(w)}" ${d?'disabled':''} class="${good?'ok':bad?'ng':''}"><span class="n">${i+1}</span><span class="t">${d?`<b lang="en">${esc(w)}</b>${jp(by[w])}`:ej?jp(by[w]):esc(w)}</span><span class="m">${good?'正解':bad?'あなたの答え':''}</span></button>`}).join('');
- $('sayQ').hidden=!canSay()||!ej||d;$('says').hidden=!canSay();$('skip').parentNode.hidden=d;$('fb').hidden=!d;if(d){const g=Q.pick===x.w;$('verdict').textContent=g?'正解':Q.pick?'不正解':'答えを確認しましょう';$('verdict').className=g?'ok':'';$('ans').innerHTML=esc(x.w)+'　'+jp(x);$('af').innerHTML=parts(x);$('af').hidden=!af[x.w];$('ex').innerHTML=ex(x);$('tr').hidden=!x.tr;$('tr').innerHTML=x.tr?jp(x.tr):'';$('ex').hidden=$('sayE').hidden=!x.ex;$('next').textContent=Q.i+1<Q.ws.length?'次の問題':'結果を見る'}}
+ if(player&&!d&&(player.paused||player.ended))cue(x.w);$('sayQ').hidden=!canSay()||!ej||d;$('says').hidden=!canSay();$('skip').parentNode.hidden=d;$('fb').hidden=!d;if(d){const g=Q.pick===x.w;$('verdict').textContent=g?'正解':Q.pick?'不正解':'答えを確認しましょう';$('verdict').className=g?'ok':'';$('ans').innerHTML=esc(x.w)+'　'+jp(x);$('af').innerHTML=parts(x);$('af').hidden=!af[x.w];$('ex').innerHTML=ex(x);$('tr').hidden=!x.tr;$('tr').innerHTML=x.tr?jp(x.tr):'';$('ex').hidden=$('sayE').hidden=!x.ex;$('next').textContent=Q.i+1<Q.ws.length?'次の問題':'結果を見る'}}
 function done(){gain();const n=Q.ws.length,m=Q.miss.length;$('sc').textContent=n-m;$('of').textContent=` / ${n}問正解`;$('msg').textContent=m?`正答率 ${Math.round((n-m)/n*100)}%。間違えた単語は復習待ちに入りました。続けて2回正解すると外れます。`:'全問正解です。';
  $('retry').hidden=$('missBox').hidden=!m;$('miss').innerHTML=Q.miss.map(w=>row(by[w])).join('')}
 let shown=100,swap=()=>{};
@@ -248,7 +263,7 @@ addEventListener('visibilitychange',()=>document.hidden&&(hush(),push()));
 const hot=window.claude?.hot,boot=d=>{if(d?.Q&&d.Q.ws.every(w=>by[w])){Q=d.Q;view=d.view}else if(['list','prog2'].includes(d?.view))view=d.view;draw()};
 hot?.snapshot?.(()=>({Q,view}));hot?.ready?hot.ready(boot):boot(hot?.data);
 (async()=>{try{tts=await window.claude?.use?.('tts')||null;if(tts&&!synth)draw()}catch{}})();
-(async()=>{note('記録はこの端末に保存されます。');try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user&&await user.id();if(!id)return;
+(async()=>{note('記録はこの端末に保存されます。');sounds();try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user&&await user.id();if(!id)return;
  ref=db.doc('data/users/'+id+'/progress');dirty=true;await push();if(['home','list','prog2'].includes(view))draw()}catch{}})();
 // ホーム画面に置いたときの更新。新しい版の準備ができたら、テスト中でないときに切り替える
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let reg=null,done=false;
