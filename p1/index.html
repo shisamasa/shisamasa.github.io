@@ -117,7 +117,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
 <script src="words.js"></script>
 <script>{
 // 更新のたびに番号と日付(日本時間)を変える
-const VERSION='9',UPDATED='2026年12月31日';
+const VERSION='10',UPDATED='2026年12月31日';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,ja,ex,yomi,tr,try_]=l.split('|'),y=s=>s?s.split(','):[];return{w,ja,ex,yomi:y(yomi),tr:tr?{ja:tr,yomi:y(try_)}:null,pos}}));
 for(const x of all)x.key=x.pos==='熟語'?'熟語':x.w[0].toUpperCase();
@@ -149,23 +149,29 @@ async function push(){if(!ref||busy||!dirty)return;busy=true;dirty=false;let goo
 const save=()=>{local();dirty=true};
 const ok=x=>rec.w[x.w]?.k>=2,rev=x=>!!rec.w[x.w]?.r,fresh=x=>!rec.w[x.w],star=x=>rec.s?.[x.w]>0,missed=x=>{const a=rec.w[x.w];return a?a.n-a.c:0};
 // 発音: 端末の音声を先に使い、鳴り始めなければClaudeの音声に切り替える
-const synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?speechSynthesis:null;let tts=null,turn=0,utter=null;
+const synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?speechSynthesis:null;let tts=null,turn=0,utter=null,cut=0,wait=0;
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>';
 function mark(b,w){b.dataset.star=w;b.setAttribute('aria-pressed',star(by[w]));b.setAttribute('aria-label',w+(star(by[w])?'の★を外す':'に★を付ける'))}
 function flip(w){const t=Math.max(Math.floor(Date.now()/1000),Math.abs(rec.s?.[w]||0)+1);rec.s={...rec.s,[w]:star(by[w])?-t:t};save();push();document.querySelectorAll('[data-star]').forEach(b=>b.dataset.star===w&&mark(b,w))}
 const canSay=()=>!!(synth||tts);
 const plain=x=>x.ex.replace(/\*/g,'');
-function hush(){turn++;synth?.cancel();try{tts?.stop()}catch{}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
-function say(text,b){hush();const me=turn,end=()=>b?.classList.remove('on');b?.classList.add('on');
+function hush(){turn++;clearTimeout(wait);if(synth&&(synth.speaking||synth.pending)){synth.cancel();cut=Date.now()}try{tts?.stop()}catch{}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
+// iPhoneは消音モードだと読み上げも消すことがあるので、押された時点で「再生」の扱いにして、無音を1つ鳴らしておく
+let quiet=null;function loud(){if(!navigator.audioSession)return;try{navigator.audioSession.type='playback';quiet||=new Audio('data:audio/wav;base64,'+btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0'+'\x80'.repeat(400)));quiet.play().catch(()=>{})}catch{}}
+function say(text,b){hush();loud();const me=turn,end=()=>b?.classList.remove('on');b?.classList.add('on');
  const fail=()=>{if(me===turn){end();note('音が出ませんでした。消音モードと音量を確認して、もう一度押してください。')}};
  const claudeVoice=()=>{if(me!==turn)return;if(!tts)return fail();tts.speak(text,{language:'en',rate:.9}).then(()=>me===turn&&end(),fail)};
  if(!synth)return claudeVoice();
- let began=false,moved=false;const move=()=>{if(moved||began||me!==turn)return;if(!tts)return fail();moved=true;synth.cancel();claudeVoice()};
- const u=utter=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;
- const v=synth.getVoices().find(v=>/^en[-_]US/.test(v.lang)&&/^(Samantha|Ava|Allison|Google US English)/.test(v.name));if(v)u.voice=v;
- u.onstart=()=>{began=true};u.onend=()=>{if(me===turn&&!moved)end()};u.onerror=()=>{if(me!==turn||moved)return;began?end():move()};
- synth.speak(u);setTimeout(move,tts?2000:5000)}
+ let began=false,tries=0;
+ // 鳴り始めなければ、声の指定をやめて1回だけやり直す。それでもだめなら別の声へ
+ const again=()=>{clearTimeout(wait);if(began||me!==turn)return;utter=null;synth.cancel();cut=Date.now();tries<2?start():claudeVoice()};
+ const talk=()=>{if(me!==turn)return;const u=utter=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;
+  const v=tries<2&&synth.getVoices().find(v=>/^en[-_]US/.test(v.lang)&&/^(Samantha|Ava|Allison|Google US English)/.test(v.name));if(v)u.voice=v;
+  const mine=()=>me===turn&&u===utter;u.onstart=()=>{if(mine())began=true};u.onend=()=>{if(mine())end()};u.onerror=()=>{if(mine())began?end():again()};
+  if(synth.paused)synth.resume();synth.speak(u);wait=setTimeout(again,3500)};
+ // iPhoneのSafariは、cancelの直後に頼んだ読み上げを捨ててしまうので少し待つ。止めるものがなければ、押された瞬間に鳴らす
+ const start=()=>{tries++;const ms=200-(Date.now()-cut);ms>0?wait=setTimeout(talk,ms):talk()};start()}
 const F={all:()=>true,bookAll:x=>BOOK.has(x.w),book:x=>BOOK.has(x.w)&&(set.range==='all'||x.key===set.range),star,rev,ok,new:fresh,one:x=>near1(x)};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const kan=s=>s.replace(/\(.*?\)/g,'').match(/[一-龠]/g)||[];
