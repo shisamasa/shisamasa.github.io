@@ -106,7 +106,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
  <div id="missBox"><h2 class="gap">間違えた単語</h2><ul id="miss"></ul></div></div></section>
 
 <section id="list" hidden><div class="card"><input id="q" type="search" placeholder="英語か日本語で検索" aria-label="単語を検索">
- <div class="seg" data-k="filter"><button data-v="all">すべて</button><button data-v="bookAll">単語帳の単語</button><button data-v="star">★の単語</button><button data-v="rev">復習待ち</button><button data-v="ok">覚えた</button><button data-v="new">まだ出ていない</button></div>
+ <div class="seg" data-k="filter"><button data-v="all">すべて</button><button data-v="bookAll">単語帳の単語</button><button data-v="star">★の単語</button><button data-v="rev">間違えた</button><button data-v="one">あと1回で覚える</button><button data-v="ok">覚えた</button><button data-v="new">まだ出ていない</button></div>
  <p class="sub gap" id="hits"></p><ul id="rows"></ul>
  <button id="more">続きを表示</button>
  <button id="reset" class="gap">記録を消して最初から</button></div></section>
@@ -115,7 +115,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
 <script src="words.js"></script><script src="snd.js"></script>
 <script>{
 // 更新のたびに番号と日付(日本時間)を変える
-const VERSION='13',UPDATED='2026年12月31日';
+const VERSION='14',UPDATED='2026年12月31日';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,ja,ex,yomi,tr,try_]=l.split('|'),y=s=>s?s.split(','):[];return{w,ja,ex,yomi:y(yomi),tr:tr?{ja:tr,yomi:y(try_)}:null,pos}}));
 for(const x of all)x.key=x.pos==='熟語'?'熟語':x.w[0].toUpperCase();
@@ -124,8 +124,8 @@ const inBook=all.filter(x=>BOOK.has(x.w)),keys=[...new Set(inBook.map(x=>x.key))
 const by=Object.fromEntries(all.map(x=>[x.w,x]));
 // 接頭語・接尾語: af[単語] = [{ja,yomi,label,form}]。答える前は手がかりになるので出さない
 const af={};for(const[t,k,ja,yomi,ws]of AFFIX)for(const w of ws.split(','))(af[w]||=[]).push({ja,yomi:yomi?yomi.split(','):[],label:t==='p'?'接頭語':'接尾語',form:t==='p'?k+'-':'-'+k});
-const KEY='eiken-p1',F_OK=['all','bookAll','star','rev','ok','new'];
-// rec.w[単語] = {t:最終回答時刻, n:出題回数, c:正解数, k:連続正解, r:復習待ち}
+const KEY='eiken-p1',F_OK=['all','bookAll','star','rev','one','ok','new'];
+// rec.w[単語] = {t:最終回答時刻, n:出題回数, c:正解数, k:連続正解, r:間違えてから、まだ続けて2回正解していない}
 // rec.s[単語] = ★の印。+秒 は付けた時刻、-秒 は外した時刻(新しいほうが勝つ)
 let rec={v:1,reset:0,w:{},s:{}},set={mode:'ej',scope:'all',count:'10',kana:'0',auto:'0',range:'all',filter:'all'},view='home',Q=null,ref=null,dirty=false,busy=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){rec=s.rec||rec;set={...set,...s.set};if(!F_OK.includes(set.filter))set.filter='all'}}catch{}
@@ -145,7 +145,7 @@ async function push(){if(!ref||busy||!dirty)return;busy=true;dirty=false;let goo
  catch{good=false;dirty=true;note('記録を同期できませんでした。この端末には残っています。')}
  busy=false;if(good&&dirty)push()}
 const save=()=>{local();dirty=true};
-const ok=x=>rec.w[x.w]?.k>=2,rev=x=>!!rec.w[x.w]?.r,fresh=x=>!rec.w[x.w],star=x=>rec.s?.[x.w]>0,missed=x=>{const a=rec.w[x.w];return a?a.n-a.c:0};
+const ok=x=>rec.w[x.w]?.k>=2,rev=x=>!!rec.w[x.w]?.r,wrong=x=>rec.w[x.w]?.k===0,fresh=x=>!rec.w[x.w],star=x=>rec.s?.[x.w]>0,missed=x=>{const a=rec.w[x.w];return a?a.n-a.c:0};
 // 発音: 端末の音声を先に使い、鳴り始めなければClaudeの音声に切り替える
 const synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?speechSynthesis:null;let tts=null,turn=0,utter=null,cut=0,wait=0,now={};
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -187,7 +187,7 @@ function speak(text,b){
   if(synth.paused)synth.resume();synth.speak(u);wait=setTimeout(again,3500)};
  // iPhoneのSafariは、cancelの直後に頼んだ読み上げを捨ててしまうので少し待つ。止めるものがなければ、押された瞬間に鳴らす
  const start=()=>{tries++;const ms=200-(Date.now()-cut);ms>0?wait=setTimeout(talk,ms):talk()};start()}
-const F={all:()=>true,bookAll:x=>BOOK.has(x.w),book:x=>BOOK.has(x.w)&&(set.range==='all'||x.key===set.range),star,rev,ok,new:fresh,one:x=>near1(x)};
+const F={all:()=>true,bookAll:x=>BOOK.has(x.w),book:x=>BOOK.has(x.w)&&(set.range==='all'||x.key===set.range),star,rev:x=>wrong(x),ok,new:fresh,one:x=>near1(x)};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const kan=s=>s.replace(/\(.*?\)/g,'').match(/[一-龠]/g)||[];
 const near=(a,b)=>a.w===b.w||(a.pos!=='熟語'&&a.w.slice(0,5)===b.w.slice(0,5))||kan(a.ja).some(c=>kan(b.ja).includes(c))||NEAR.some(g=>g.includes(a.w)&&g.includes(b.w));
@@ -200,7 +200,7 @@ function next(){if(!Q||Q.pick===null)return;hush();push();if(++Q.i>=Q.ws.length)
 function go(v){hush();view=v;draw();scrollTo(0,0);if(v!=='quiz')push();swap()}
 const ex=x=>esc(x.ex||'').replace(/\*(.+?)\*/,'<mark>$1</mark>');
 const parts=x=>(af[x.w]||[]).map(a=>`<span><i>${a.label}</i><b lang="en">${esc(a.form)}</b>${jp(a)}</span>`).join('');
-const row=x=>`<li><button class="star" data-star="${esc(x.w)}" aria-pressed="${star(x)}" aria-label="${esc(x.w)}${star(x)?'の★を外す':'に★を付ける'}">${STAR}</button>${canSay()?`<button class="say" data-say="${esc(x.w)}" aria-label="${esc(x.w)}の発音">${ICON}</button>`:''}<b lang="en">${esc(x.w)}</b>${jp(x)}${rev(x)?'<span class="tag">復習待ち</span>':ok(x)?'<span class="tag ok">覚えた</span>':''}${missed(x)?`<span class="tag">間違い${missed(x)}回</span>`:''}${af[x.w]?`<div class="af">${parts(x)}</div>`:''}${x.ex?`<p lang="en">${ex(x)}</p>`:''}${x.tr?`<p class="tr">${jp(x.tr)}</p>`:''}</li>`;
+const row=x=>`<li><button class="star" data-star="${esc(x.w)}" aria-pressed="${star(x)}" aria-label="${esc(x.w)}${star(x)?'の★を外す':'に★を付ける'}">${STAR}</button>${canSay()?`<button class="say" data-say="${esc(x.w)}" aria-label="${esc(x.w)}の発音">${ICON}</button>`:''}<b lang="en">${esc(x.w)}</b>${jp(x)}${wrong(x)?`<span class="tag">${missed(x)>1?missed(x)+'回':''}間違えた</span>`:near1(x)?'<span class="tag ok">あと1回で覚える</span>':ok(x)?'<span class="tag ok">覚えた</span>':''}${af[x.w]?`<div class="af">${parts(x)}</div>`:''}${x.ex?`<p lang="en">${ex(x)}</p>`:''}${x.tr?`<p class="tr">${jp(x.tr)}</p>`:''}</li>`;
 // 達成度。rec.d[日付] = {a:答えた数, k:新しく覚えた数, o:その時点で覚えた語, h:その時点であと1回の語, t:時刻}。rec.m は前の版のメダルの記録で、今は使わない
 const total=all.length,near1=x=>!ok(x)&&rec.w[x.w]?.k===1,okN=()=>all.filter(ok).length,nearN=()=>all.filter(near1).length;
 const dayOf=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -240,17 +240,17 @@ function home(){ranges();pgHome();
  if(!all.some(F[set.scope]))set.scope='all';segs();const n=Math.min(+set.count,all.filter(F[set.scope]).length);$('start').textContent=n+'問のテストを始める'}
 function segs(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',set[s.dataset.k]===b.dataset.v);if(s.dataset.k==='scope')b.disabled=!all.some(F[b.dataset.v])}))}
 function quiz(){const x=by[Q.ws[Q.i]],d=Q.pick!==null,ej=Q.mode==='ej';$('prog').style.width=(Q.i+d)/Q.ws.length*100+'%';
- mark($('starQ'),x.w);$('missed').hidden=!missed(x);$('missed').textContent=`これまでに${missed(x)}回間違えた単語`;$('pos').textContent=`${Q.i+1} / ${Q.ws.length}問目・${x.pos}`;$('word').innerHTML=ej?esc(x.w):jp(x);$('word').className=ej?'word':'word ja';$('word').lang=ej?'en':'ja';
+ mark($('starQ'),x.w);$('missed').hidden=!missed(x);$('missed').textContent=missed(x)>1?`${missed(x)}回間違えた単語`:'前に間違えた単語';$('pos').textContent=`${Q.i+1} / ${Q.ws.length}問目・${x.pos}`;$('word').innerHTML=ej?esc(x.w):jp(x);$('word').className=ej?'word':'word ja';$('word').lang=ej?'en':'ja';
  $('opts').innerHTML=Q.o.map((w,i)=>{const good=d&&w===x.w,bad=d&&w===Q.pick&&!good;return`<button data-w="${esc(w)}" ${d?'disabled':''} class="${good?'ok':bad?'ng':''}"><span class="n">${i+1}</span><span class="t">${d?`<b lang="en">${esc(w)}</b>${jp(by[w])}`:ej?jp(by[w]):esc(w)}</span><span class="m">${good?'正解':bad?'あなたの答え':''}</span></button>`}).join('');
  if(player&&!d&&(player.paused||player.ended))cue(x.w);$('sayQ').hidden=!canSay()||!ej||d;$('says').hidden=!canSay();$('skip').parentNode.hidden=d;$('fb').hidden=!d;if(d){const g=Q.pick===x.w;$('verdict').textContent=g?'正解':Q.pick?'不正解':'答えを確認しましょう';$('verdict').className=g?'ok':'';$('ans').innerHTML=esc(x.w)+'　'+jp(x);$('af').innerHTML=parts(x);$('af').hidden=!af[x.w];$('ex').innerHTML=ex(x);$('tr').hidden=!x.tr;$('tr').innerHTML=x.tr?jp(x.tr):'';$('ex').hidden=$('sayE').hidden=!x.ex;$('next').textContent=Q.i+1<Q.ws.length?'次の問題':'結果を見る'}}
-function done(){gain();const n=Q.ws.length,m=Q.miss.length;$('sc').textContent=n-m;$('of').textContent=` / ${n}問正解`;$('msg').textContent=m?`正答率 ${Math.round((n-m)/n*100)}%。間違えた単語は復習待ちに入りました。続けて2回正解すると外れます。`:'全問正解です。';
+function done(){gain();const n=Q.ws.length,m=Q.miss.length;$('sc').textContent=n-m;$('of').textContent=` / ${n}問正解`;$('msg').textContent=m?`正答率 ${Math.round((n-m)/n*100)}%。最初の画面で「間違えた単語」を選ぶと、まとめて練習できます。`:'全問正解です。';
  $('retry').hidden=$('missBox').hidden=!m;$('miss').innerHTML=Q.miss.map(w=>row(by[w])).join('')}
 let shown=100,swap=()=>{};
 function list(){segs();const q=$('q').value.trim().toLowerCase(),r=all.filter(x=>F[set.filter](x)&&(x.w+x.ja).toLowerCase().includes(q)).sort((a,b)=>a.w<b.w?-1:1);$('hits').textContent=r.length+'語';$('rows').innerHTML=r.slice(0,shown).map(row).join('');$('more').hidden=r.length<=shown}
 function draw(){$('autoBox').hidden=!canSay();for(const v of['home','quiz','done','list','prog2'])$(v).hidden=v!==view;$('nav').textContent=view==='home'?'単語一覧':view==='quiz'?'やめる':'戻る';({home,quiz,done,list,prog2})[view]()}
 $('nav').onclick=()=>go(view==='home'?'list':'home');
 $('start').onclick=()=>{const p=shuf(all.filter(F[set.scope]));if(set.scope==='all'||set.scope==='book')p.sort((a,b)=>rev(b)-rev(a)||ok(a)-ok(b)||fresh(b)-fresh(a));
- // 全部から・単語帳: 復習待ちは最大3割、残りは未習得を優先
+ // 全部から・単語帳: 間違えて練習中の語は最大3割、残りは未習得を優先
  let ws=p.map(x=>x.w);const n=+set.count;if(set.scope==='all'||set.scope==='book'){const R=p.filter(rev),O=p.filter(x=>!rev(x)),k=Math.max(Math.min(R.length,Math.floor(n*.3)),n-O.length);ws=shuf([...R.slice(0,k),...O.slice(0,n-k)]).map(x=>x.w)}
  begin(ws.slice(0,n))};
 $('opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(b.dataset.w)};
