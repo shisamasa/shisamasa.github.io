@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>英検3級 単語テスト</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f63c6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b1f3d" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="英検3級">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(font-500.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:700;font-display:swap;src:url(font-700.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:900;font-display:swap;src:url(font-900.woff2) format("woff2")}
+button{touch-action:manipulation}
+:root{color-scheme:light dark;--bg:light-dark(#1f63c6,#0b1f3d);--on:#fff;--card:light-dark(#fff,#172033);--ink:light-dark(#16202e,#eaf0fa);--sub:light-dark(#55617a,#aab6ca);--line:light-dark(#cdd6e3,#3c4963);--ok:light-dark(#006b5b,#5fd3bd);--okbg:light-dark(#d9f1ec,#123c35);--red:light-dark(#c22a1a,#ff8d7d);--redbg:light-dark(#fde5e1,#4a1c16);--btn:light-dark(#16202e,#eaf0fa);--btnink:light-dark(#fff,#16202e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:24px 16px 56px}
+header{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;color:var(--on);margin-bottom:20px}
+h1{font-size:clamp(20px,5vw,34px);line-height:1.15;font-weight:900;margin:0}
+h2{font-size:22px;line-height:1.3;margin:0 0 12px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);padding:8px 16px;cursor:pointer;font-weight:700}
+header>div{flex:1}header button{flex:none;background:none;color:var(--on);border-color:#ffffff99}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}header :focus-visible{outline-color:#fff}
+.card{position:relative;background:var(--card);border-radius:14px;padding:28px clamp(18px,5vw,40px) 32px;box-shadow:0 6px 0 light-dark(#17499a,#061226)}
+.ring{padding-left:clamp(56px,12vw,84px)}
+.ring::before{content:"";position:absolute;left:clamp(16px,4vw,28px);top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px #0005}
+.main{background:var(--btn);color:var(--btnink);border-color:var(--btn);padding:12px 28px;font-size:18px}
+.word{font-size:clamp(34px,9vw,60px);font-weight:900;line-height:1.15;overflow-wrap:anywhere;margin:4px 0}.word.ja{font-size:clamp(24px,5.5vw,36px);line-height:1.75}
+.sub{color:var(--sub);font-size:14px;margin:0}
+.gap{margin-top:18px}
+fieldset{border:0;margin:0 0 18px;padding:0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.seg button:disabled{opacity:.5;cursor:default}
+.nums{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;color:var(--on);margin-bottom:20px}
+.nums b{display:block;font-size:28px;line-height:1.1;font-weight:900}.nums span{font-size:14px}
+.bar{height:8px;border-radius:4px;background:#ffffff4d;margin:0 0 16px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+#opts{display:grid;gap:10px;margin-top:16px}
+#ans{line-height:2}#opts button{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;border-color:transparent;font-size:17px}
+#opts .t b{display:block;font-size:18px;font-weight:900;line-height:1.3}
+#opts .n{flex:none;width:1.4em;color:var(--sub)}#opts .t{flex:1}
+#opts button:disabled{cursor:default;color:var(--ink)}
+#opts .ok{background:var(--okbg);border-color:var(--ok)}#opts .ng{background:var(--redbg);border-color:var(--red)}
+#opts .m{color:var(--ok);font-weight:900}#opts .ng .m{color:var(--red)}
+.fb{margin-top:16px;padding:18px clamp(18px,5vw,40px) 22px}
+.fb h2{color:var(--red);margin:0 0 4px}.fb h2.ok{color:var(--ok)}
+.fb p{margin:4px 0 14px}mark{background:none;color:var(--red);font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.score,#msg{margin:0 0 16px}.score{font-size:clamp(56px,14vw,96px);font-weight:900;line-height:1}.score span{line-height:1}.score small{font-size:.4em}
+ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-top:1px solid var(--line)}
+li{line-height:1.9}li b{font-size:18px;margin-right:10px}li p{margin:2px 0 0;font-size:15px;color:var(--sub)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--red);margin-left:8px}.tag.ok{color:var(--ok)}
+.tr{line-height:1.9;color:var(--sub);font-size:15px}.fb .tr{margin:-12px 0 14px}
+.af{display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px;line-height:1.9}.af i{font-style:normal;font-size:13px;color:var(--sub);margin-right:6px}.af b,li .af b{font-size:16px;margin-right:6px}.fb .af{margin:2px 0 14px}.af[hidden]{display:none}
+#q{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:12px}
+ruby{ruby-align:center}rt{font-size:.5em;font-weight:500}
+.say{display:inline-flex;gap:8px;align-items:center;vertical-align:middle}.say svg{width:20px;height:20px;flex:none}.say.on{border-color:var(--red);color:var(--red)}
+li .say{float:right;margin-left:10px;padding:8px 11px}.fb .row{margin-bottom:16px}
+select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#more{margin-top:12px}
+.star{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;border-color:transparent;background:none;color:var(--sub)}.star svg{width:26px;height:26px}
+.star[aria-pressed=true]{color:light-dark(#b87400,#ffc94d)}.star[aria-pressed=true] path{fill:currentColor}
+#starQ{position:absolute;top:12px;right:12px}li .star{float:right}#pos{padding-right:44px}
+#missed{display:inline-block;margin:6px 0 0;padding:2px 10px;border-radius:6px;background:var(--redbg);color:var(--red);font-size:14px;font-weight:700}
+#ver{margin:4px 0 0;font-size:13px;line-height:1.4}
+.pg{margin-bottom:16px;padding-top:20px;padding-bottom:22px}.pg h2{margin-bottom:8px}
+.pct{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.pct b{font-size:clamp(40px,11vw,56px);font-weight:900;line-height:1.1}.pct span{font-weight:700}
+.pb{display:flex;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--ok)}.pb i+i{background:light-dark(#7cc4b6,#2f7a6c)}
+.lg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--sub);margin:0}.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.pg .row{margin-top:12px;justify-content:space-between}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center;font-size:13px;color:var(--sub)}.wk b{display:grid;place-items:center;height:40px;border-radius:8px;border:1.5px solid var(--line);font-size:15px;color:var(--sub);margin-bottom:2px}.wk .on b{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.rg button{display:block;width:100%;text-align:left;border-color:transparent;border-top-color:var(--line);border-radius:0;background:none;padding:12px 0}.rg .hd{display:flex;gap:10px;justify-content:space-between}.rg .hd span:last-child{flex:none}.rg .pb{height:10px;margin:6px 0 0}.rg .full{color:var(--ok)}
+.md{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 8px;margin-top:12px;text-align:center;font-size:13px;color:var(--sub)}.md b{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;border:2px dashed var(--line);font-size:18px;font-weight:900;color:var(--sub)}.md .on{color:var(--ink);font-weight:700}.md .on b{border:4px solid light-dark(#b87400,#ffc94d);background:light-dark(#ffe9b0,#5a4110);color:light-dark(#5c3a00,#ffe3a0)}
+#gain{margin:0 0 18px}#gain p{margin:4px 0 0}#gain .md{grid-template-columns:auto 1fr;align-items:center;text-align:left;font-size:18px}#gain .md b{margin:0}
+#note{color:var(--on);font-size:14px;margin:18px 2px 0}
+</style></head><body><main>
+<header><div><h1>英検3級 単語テスト</h1><p id="ver"></p></div><button id="nav"></button></header>
+
+<section id="home" hidden>
+ <div class="nums"><div><b id="nSeen"></b><span>出題済み</span></div><div><b id="nOk"></b><span>覚えた</span></div><div><b id="nRev"></b><span>復習待ち</span></div></div>
+ <div class="card pg" id="pgHome"></div>
+ <div class="card ring">
+  <fieldset><legend>出題のしかた</legend><div class="seg" data-k="mode"><button data-v="ej">英語 → 日本語</button><button data-v="je">日本語 → 英語</button></div></fieldset>
+  <fieldset><legend>出題する単語</legend><div class="seg" data-k="scope"><button data-v="all">全部から</button><button data-v="mybook">本の単語</button><button data-v="book">範囲を選ぶ</button><button data-v="new">まだ出ていない</button><button data-v="one">あと1回で覚える</button><button data-v="rev">間違えた単語</button><button data-v="star">★の単語</button></div></fieldset>
+  <fieldset id="rangeBox"><legend><label for="range">範囲(頭文字か熟語)</label></legend><select id="range"></select></fieldset>
+  <fieldset id="dayBox"><legend><label for="day">本のどこから出すか</label></legend><select id="day"></select></fieldset>
+  <fieldset><legend>問題数</legend><div class="seg" data-k="count"><button data-v="10">10問</button><button data-v="20">20問</button><button data-v="50">50問</button></div></fieldset>
+  <fieldset><legend>日本語訳のふりがな</legend><div class="seg" data-k="ruby"><button data-v="1">あり</button><button data-v="0">なし</button></div></fieldset>
+  <fieldset id="autoBox"><legend>発音を自動で流す</legend><div class="seg" data-k="auto"><button data-v="1">あり</button><button data-v="0">なし</button></div></fieldset>
+  <button class="main" id="start"></button>
+ </div>
+</section>
+
+<section id="quiz" hidden>
+ <div class="bar"><i id="prog"></i></div>
+ <div class="card ring"><p class="sub" id="pos"></p><button class="star" id="starQ"></button><p id="missed" hidden></p><p class="word" id="word"></p><button class="say" id="sayQ" hidden></button></div>
+ <div id="opts"></div>
+ <div class="row gap"><button id="skip">わからない</button></div>
+ <div class="card fb" id="fb" aria-live="polite" hidden><h2 id="verdict"></h2><strong id="ans"></strong><div id="af" class="af"></div><p id="ex" lang="en"></p><p id="tr" class="tr"></p><div class="row" id="says"><button class="say" id="sayW"></button><button class="say" id="sayE"></button></div><button class="main" id="next"></button></div>
+</section>
+
+<section id="prog2" hidden><div class="card pg" id="pgAll"></div><div class="card pg" id="pgDays"></div><div class="card pg" id="pgMedal"></div><div class="card pg" id="pgRange"></div></section>
+
+<section id="done" hidden><div class="card"><p class="score"><span id="sc"></span><small id="of"></small></p><p id="msg"></p><div id="gain"></div>
+ <div class="row"><button class="main" id="retry">間違えた単語だけもう一度</button><button id="again">次のテスト</button></div>
+ <div id="missBox"><h2 class="gap">間違えた単語</h2><ul id="miss"></ul></div></div></section>
+
+<section id="list" hidden><div class="card"><input id="q" type="search" placeholder="英語か日本語で検索" aria-label="単語を検索">
+ <div class="seg" data-k="filter"><button data-v="all">すべて</button><button data-v="bookAll">本の単語</button><button data-v="star">★の単語</button><button data-v="rev">復習待ち</button><button data-v="ok">覚えた</button><button data-v="new">まだ出ていない</button></div>
+ <p class="sub gap" id="hits"></p><ul id="rows"></ul>
+ <button id="more">続きを表示</button>
+ <button id="reset" class="gap">記録を消して最初から</button></div></section>
+<p id="note"></p>
+</main>
+<script src="words.js"></script>
+<script>{
+// 更新のたびに番号と日付(日本時間)を変える
+const VERSION='5',UPDATED='2026年12月31日';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,ja,ex,yomi,tr,try_]=l.split('|'),y=s=>s?s.split(','):[];return{w,ja,ex,yomi:y(yomi),tr:tr?{ja:tr,yomi:y(try_)}:null,pos}}));
+for(const x of all)x.key=x.pos==='熟語'?'熟語':x.w[0].toUpperCase();
+$('ver').textContent=`バージョン${VERSION}(${UPDATED}更新)`;
+const inBook=all,days=new Map(BOOK.map(([n,w])=>[n,new Set(w)])),bookSet=new Set(BOOK.flatMap(b=>b[1])),keys=[...new Set(inBook.map(x=>x.key))].sort((a,b)=>(a==='熟語')-(b==='熟語')||(a<b?-1:1));
+const by=Object.fromEntries(all.map(x=>[x.w,x]));
+// 接頭語・接尾語: af[単語] = [{ja,yomi,label,form}]。答える前は手がかりになるので出さない
+const af={};for(const[t,k,ja,yomi,ws]of AFFIX)for(const w of ws.split(','))(af[w]||=[]).push({ja,yomi:yomi?yomi.split(','):[],label:t==='p'?'接頭語':'接尾語',form:t==='p'?k+'-':'-'+k});
+const KEY='eiken-3',F_OK=['all','bookAll','star','rev','ok','new'];
+// rec.w[単語] = {t:最終回答時刻, n:出題回数, c:正解数, k:連続正解, r:復習待ち}
+// rec.s[単語] = ★の印。+秒 は付けた時刻、-秒 は外した時刻(新しいほうが勝つ)
+let rec={v:1,reset:0,w:{},s:{}},set={mode:'ej',scope:'all',count:'10',ruby:'1',auto:'0',range:'all',day:'all',filter:'all'},view='home',Q=null,ref=null,dirty=false,busy=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){rec=s.rec||rec;set={...set,...s.set};if(!F_OK.includes(set.filter))set.filter='all'}}catch{}
+const jp=x=>{let i=0;return esc(x.ja).replace(/[一-龠々]+/g,k=>{const y=x.yomi[i++];return set.ruby==='1'&&y?`<ruby>${k}<rt>${esc(y)}</rt></ruby>`:k})};
+const merge=(a,b)=>{const reset=Math.max(a.reset||0,b.reset||0),w={};
+ for(const s of[a.w||{},b.w||{}])for(const k in s)if(s[k].t>reset&&(!w[k]||s[k].t>w[k].t))w[k]=s[k];const st={...a.s};for(const k in b.s||{})if(Math.abs(b.s[k])>Math.abs(st[k]||0))st[k]=b.s[k];
+ const dd={};let m;for(const s of[a,b]){for(const k in s.d||{}){const x=s.d[k],y=dd[k];if(x.t>reset)dd[k]=y?{a:Math.max(x.a,y.a),k:Math.max(x.k,y.k),t:Math.max(x.t,y.t)}:x}if(s.m?.t>reset&&!(m?.b>=s.m.b))m=s.m}
+ return{v:1,reset,w,s:st,d:dd,...(m&&{m})}};
+// 同期用は1語を [時刻,回数,正解,連続正解,復習] に詰める(1件の上限 256KB に収めるため)。前の形式も読める
+const pack=x=>({v:2,reset:x.reset||0,s:x.s||{},d:x.d||{},...(x.m&&{m:x.m}),w:Object.fromEntries(Object.entries(x.w).map(([k,a])=>[k,[a.t,a.n,a.c,a.k,+!!a.r]]))});
+const unpack=x=>({reset:x.reset||0,s:x.s||{},d:x.d||{},...(x.m&&{m:x.m}),w:Object.fromEntries(Object.entries(x.w||{}).map(([k,a])=>[k,Array.isArray(a)?{t:a[0],n:a[1],c:a[2],k:a[3],r:!!a[4]}:a]))});
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({rec,set}))}catch{}};
+const note=t=>$('note').textContent=t;
+async function push(){if(!ref||busy||!dirty)return;busy=true;dirty=false;let good=true;
+ try{const s=await ref.get();if(s.exists)rec=merge(rec,unpack(s.data()));else if(s.metadata?.fromCache)throw 0;
+  await ref.set(pack(rec));local();note('記録は保存され、ほかの端末でも続きから使えます。')}
+ catch{good=false;dirty=true;note('記録を同期できませんでした。この端末には残っています。')}
+ busy=false;if(good&&dirty)push()}
+const save=()=>{local();dirty=true};
+const ok=x=>rec.w[x.w]?.k>=2,rev=x=>!!rec.w[x.w]?.r,fresh=x=>!rec.w[x.w],star=x=>rec.s?.[x.w]>0,missed=x=>{const a=rec.w[x.w];return a?a.n-a.c:0};
+// 発音: 端末の音声を先に使い、鳴り始めなければClaudeの音声に切り替える
+const synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?speechSynthesis:null;let tts=null,turn=0,utter=null;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>';
+function mark(b,w){b.dataset.star=w;b.setAttribute('aria-pressed',star(by[w]));b.setAttribute('aria-label',w+(star(by[w])?'の★を外す':'に★を付ける'))}
+function flip(w){const t=Math.max(Math.floor(Date.now()/1000),Math.abs(rec.s?.[w]||0)+1);rec.s={...rec.s,[w]:star(by[w])?-t:t};save();push();document.querySelectorAll('[data-star]').forEach(b=>b.dataset.star===w&&mark(b,w))}
+const canSay=()=>!!(synth||tts);
+const plain=x=>x.ex.replace(/\*/g,'');
+function hush(){turn++;synth?.cancel();try{tts?.stop()}catch{}document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'))}
+function say(text,b){text=text.replace(/~/g,' ');hush();const me=turn,end=()=>b?.classList.remove('on');b?.classList.add('on');
+ const fail=()=>{if(me===turn){end();note('音が出ませんでした。消音モードと音量を確認して、もう一度押してください。')}};
+ const claudeVoice=()=>{if(me!==turn)return;if(!tts)return fail();tts.speak(text,{language:'en',rate:.9}).then(()=>me===turn&&end(),fail)};
+ if(!synth)return claudeVoice();
+ let began=false,moved=false;const move=()=>{if(moved||began||me!==turn)return;if(!tts)return fail();moved=true;synth.cancel();claudeVoice()};
+ const u=utter=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;
+ const v=synth.getVoices().find(v=>/^en[-_]US/.test(v.lang)&&/^(Samantha|Ava|Allison|Google US English)/.test(v.name));if(v)u.voice=v;
+ u.onstart=()=>{began=true};u.onend=()=>{if(me===turn&&!moved)end()};u.onerror=()=>{if(me!==turn||moved)return;began?end():move()};
+ synth.speak(u);setTimeout(move,tts?2000:5000)}
+const F={all:()=>true,bookAll:x=>bookSet.has(x.w),mybook:x=>(days.get(set.day)||bookSet).has(x.w),book:x=>set.range==='all'||x.key===set.range,star,rev,ok,new:fresh,one:x=>near1(x)};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const kan=s=>s.replace(/\(.*?\)/g,'').match(/[一-龠]/g)||[];
+const near=(a,b)=>a.w===b.w||(a.pos!=='熟語'&&a.w.slice(0,5)===b.w.slice(0,5))||kan(a.ja).some(c=>kan(b.ja).includes(c))||NEAR.some(g=>g.includes(a.w)&&g.includes(b.w));
+function options(x){const o=[x];for(const y of shuf(all.filter(y=>y.pos===x.pos)))if(o.length<4&&!o.some(z=>near(z,y)))o.push(y);return shuf(o).map(y=>y.w)}
+function begin(ws){Q={k0:okN(),b0:best(),f0:full(),mode:set.mode,ws,i:0,o:options(by[ws[0]]),pick:null,miss:[]};go('quiz');intro()}
+function answer(p){if(!Q||Q.pick!==null)return;const w=Q.ws[Q.i],good=p===w,r=rec.w[w]||{n:0,c:0,k:0,r:false};Q.pick=p;if(!good)Q.miss.push(w);
+ const k=good?r.k+1:0;rec.w[w]={t:Math.max(Date.now(),rec.reset+1),n:r.n+1,c:r.c+good,k,r:good?r.r&&k<2:true};log(+(r.k<2&&k>=2));save();quiz();$('next').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest'});if(set.auto==='1'&&canSay()&&Q.mode==='je')say(w,$('sayW'))}
+const intro=()=>{if(set.auto==='1'&&canSay()&&Q.mode==='ej')say(Q.ws[Q.i],$('sayQ'))};
+function next(){if(!Q||Q.pick===null)return;hush();push();if(++Q.i>=Q.ws.length)return go('done');Q.pick=null;Q.o=options(by[Q.ws[Q.i]]);quiz();scrollTo(0,0);intro()}
+function go(v){hush();view=v;draw();scrollTo(0,0);if(v!=='quiz')push();swap()}
+const ex=x=>esc(x.ex||'').replace(/\*(.+?)\*/g,'<mark>$1</mark>');
+const parts=x=>(af[x.w]||[]).map(a=>`<span><i>${a.label}</i><b lang="en">${esc(a.form)}</b>${jp(a)}</span>`).join('');
+const row=x=>`<li><button class="star" data-star="${esc(x.w)}" aria-pressed="${star(x)}" aria-label="${esc(x.w)}${star(x)?'の★を外す':'に★を付ける'}">${STAR}</button>${canSay()?`<button class="say" data-say="${esc(x.w)}" aria-label="${esc(x.w)}の発音">${ICON}</button>`:''}<b lang="en">${esc(x.w)}</b>${jp(x)}${rev(x)?'<span class="tag">復習待ち</span>':ok(x)?'<span class="tag ok">覚えた</span>':''}${missed(x)?`<span class="tag">間違い${missed(x)}回</span>`:''}${af[x.w]?`<div class="af">${parts(x)}</div>`:''}${x.ex?`<p lang="en">${ex(x)}</p>`:''}${x.tr?`<p class="tr">${jp(x.tr)}</p>`:''}</li>`;
+// 達成度。rec.d[日付] = {a:答えた数, k:新しく覚えた数, t:時刻}、rec.m = {b:覚えた語の最高数, t:時刻}(メダルは減らない)
+const total=all.length,okN=()=>all.filter(ok).length,near1=x=>!ok(x)&&rec.w[x.w]?.k===1,best=()=>Math.max(rec.m?.b||0,okN());
+const dayOf=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const pct=(n,t)=>{const p=t?n/t*100:0;return(p>0&&p<10?Math.max(.1,Math.floor(p*10)/10):Math.floor(p))+'%'};
+const MEDALS=[10,30,50,100,200,300,500,750,1000,1500,2000,2500,3000,3500].filter(n=>n<total).concat(total);
+const groups=BOOK instanceof Set?keys.map(k=>({k,name:k==='熟語'?k:k+'で始まる単語',xs:inBook.filter(x=>x.key===k),scope:'book',at:'range'})):BOOK.map(([k,w])=>({k,name:k,xs:w.map(w=>by[w]),scope:'mybook',at:'day'}));
+const full=()=>groups.filter(g=>g.xs.every(ok)).map(g=>g.name);
+// 日ごとの記録がない前の版の分は、単語ごとの最終回答時刻から補う
+function studied(){const m={};for(const k in rec.w){const d=dayOf(rec.w[k].t);m[d]=(m[d]||0)+1}for(const d in rec.d||{})m[d]=Math.max(m[d]||0,rec.d[d].a);return m}
+function streak(m){let i=m[dayOf(back(0))]?0:1,n=0;while(m[dayOf(back(i++))])n++;return n}
+function log(learned){const d=dayOf(Date.now()),o=rec.d?.[d]||{a:0,k:0},t=Math.max(Date.now(),rec.reset+1);rec.d={...rec.d,[d]:{a:o.a+1,k:o.k+learned,t}};const b=best();if(b>(rec.m?.b||0))rec.m={b,t}}
+const bar=xs=>{const n=xs.length,o=xs.filter(ok).length,h=xs.filter(near1).length;return`<div class="pb" role="img" aria-label="達成率${pct(o,n)}"><i style="width:${o/n*100}%"></i><i style="width:${h/n*100}%"></i></div>`};
+const medal=n=>`<b>${n===total?'全部':n}</b>`;
+const head=()=>`<p class="pct"><b>${pct(okN(),total)}</b><span>達成(覚えた単語 ${okN()} / ${total}語)</span></p>${bar(all)}`;
+const nextM=()=>{const n=MEDALS.find(m=>m>best());return n?`次のメダル(${n===total?'全部':n+'語'})まで、あと${n-okN()}語`:'すべてのメダルをとりました'};
+const dayText=()=>{const m=studied(),n=streak(m),t=m[dayOf(back(0))]||0;return(n?`連続${n}日`:'')+(n?'・':'')+(t?`今日は${t}問`:n?'今日もやると続きます':'今日の1回目を始めましょう')};
+function pgHome(){$('pgHome').innerHTML=head()+`<p class="lg">${nextM()}</p><div class="row"><strong>${dayText()}</strong><button id="toProg">達成度を見る</button></div>`;$('toProg').onclick=()=>go('prog2')}
+function prog2(){const o=okN(),h=all.filter(near1).length,f=all.filter(fresh).length,m=studied(),b=best();
+ $('pgAll').innerHTML='<h2>全体の達成度</h2>'+head()+`<p class="lg"><span style="--c:var(--ok)">覚えた ${o}語</span><span style="--c:light-dark(#7cc4b6,#2f7a6c)">あと1回 ${h}語</span><span style="--c:var(--line)">これから ${total-o-h}語(まだ出ていない ${f}語)</span></p><p class="sub gap">続けて2回正解すると「覚えた」になります。</p>`;
+ const k=rec.d?.[dayOf(back(0))]?.k||0;
+ $('pgDays').innerHTML=`<h2>学習した日</h2><strong>${dayText()}${k?`・新しく${k}語覚えた`:''}</strong><div class="wk">${[6,5,4,3,2,1,0].map(i=>{const d=back(i),n=m[dayOf(d)]||0;return`<div class="${n?'on':''}"><b>${n||'-'}</b>${i?'日月火水木金土'[d.getDay()]:'今日'}</div>`}).join('')}</div><p class="sub gap">数字は、その日に答えた問題の数です。</p>`;
+ $('pgMedal').innerHTML=`<h2>メダル</h2><strong>${nextM()}</strong><div class="md">${MEDALS.map(n=>`<div class="${b>=n?'on':''}">${medal(n)}${b>=n?'獲得':'まだ'}</div>`).join('')}</div>`;
+ $('pgRange').innerHTML=`<h2>範囲ごとの達成度</h2><p class="sub" style="margin-bottom:8px">押すと、その範囲を選んで最初の画面に戻ります。</p><div class="rg">${groups.map((g,i)=>{const n=g.xs.filter(ok).length,t=g.xs.length;return`<button data-g="${i}"><span class="hd"><span>${esc(g.name)}</span><span class="${n===t?'full':''}">${n===t?'クリア':`${n} / ${t}語・${pct(n,t)}`}</span></span>${bar(g.xs)}</button>`}).join('')}</div>`}
+function gain(){const h=new Set(Q.ws.filter(w=>near1(by[w]))).size,n=okN()-(Q.k0??okN()),b=best(),got=MEDALS.filter(m=>m>(Q.b0??b)&&m<=b),cl=Q.f0?full().filter(x=>!Q.f0.includes(x)):[];
+ $('gain').innerHTML=(got.length?`<div class="md"><div class="on">${medal(got.at(-1))}</div><strong>${got.at(-1)===total?'全部の単語':got.at(-1)+'語'}のメダルを獲得</strong></div>`:'')+cl.map(x=>`<p><strong>${esc(x)}をクリア</strong></p>`).join('')+`<p><strong>${n>0?`覚えた単語が${n}語ふえました`:''}</strong></p>`+(h?`<p>あと1回正解すると覚えた単語になるのは${h}語です。</p>`:'')+head()+`<p class="lg">${nextM()}</p>`}
+function ranges(){const n=k=>inBook.filter(x=>k==='all'||x.key===k),op=(k,t)=>{const a=n(k);return`<option value="${k}">${t}(${a.length}語、残り${a.filter(fresh).length}語)</option>`};
+ $('range').innerHTML=op('all','全部')+keys.map(k=>op(k,k)).join('');if(set.range!=='all'&&!keys.includes(set.range))set.range='all';$('range').value=set.range;$('rangeBox').hidden=set.scope!=='book';
+ const dp=(k,t,s)=>`<option value="${esc(k)}">${esc(t)}(${s.size}語、残り${[...s].filter(w=>fresh(by[w])).length}語)</option>`;$('day').innerHTML=dp('all','全部',bookSet)+[...days].map(([n,s])=>dp(n,n,s)).join('');if(!days.has(set.day))set.day='all';$('day').value=set.day;$('dayBox').hidden=set.scope!=='mybook'}
+function home(){ranges();pgHome();$('nSeen').textContent=all.filter(x=>!fresh(x)).length+' / '+all.length;$('nOk').textContent=all.filter(ok).length;$('nRev').textContent=all.filter(rev).length;
+ if(!all.some(F[set.scope]))set.scope='all';segs();const n=Math.min(+set.count,all.filter(F[set.scope]).length);$('start').textContent=n+'問のテストを始める'}
+function segs(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',set[s.dataset.k]===b.dataset.v);if(s.dataset.k==='scope')b.disabled=!all.some(F[b.dataset.v])}))}
+function quiz(){const x=by[Q.ws[Q.i]],d=Q.pick!==null,ej=Q.mode==='ej';$('prog').style.width=(Q.i+d)/Q.ws.length*100+'%';
+ mark($('starQ'),x.w);$('missed').hidden=!missed(x);$('missed').textContent=`これまでに${missed(x)}回間違えた単語`;$('pos').textContent=`${Q.i+1} / ${Q.ws.length}問目・${x.pos}`;$('word').innerHTML=ej?esc(x.w):jp(x);$('word').className=ej?'word':'word ja';$('word').lang=ej?'en':'ja';
+ $('opts').innerHTML=Q.o.map((w,i)=>{const good=d&&w===x.w,bad=d&&w===Q.pick&&!good;return`<button data-w="${esc(w)}" ${d?'disabled':''} class="${good?'ok':bad?'ng':''}"><span class="n">${i+1}</span><span class="t">${d?`<b lang="en">${esc(w)}</b>${jp(by[w])}`:ej?jp(by[w]):esc(w)}</span><span class="m">${good?'正解':bad?'あなたの答え':''}</span></button>`}).join('');
+ $('sayQ').hidden=!canSay()||!ej||d;$('says').hidden=!canSay();$('skip').parentNode.hidden=d;$('fb').hidden=!d;if(d){const g=Q.pick===x.w;$('verdict').textContent=g?'正解':Q.pick?'不正解':'答えを確認しましょう';$('verdict').className=g?'ok':'';$('ans').innerHTML=esc(x.w)+'　'+jp(x);$('af').innerHTML=parts(x);$('af').hidden=!af[x.w];$('ex').innerHTML=ex(x);$('tr').hidden=!x.tr;$('tr').innerHTML=x.tr?jp(x.tr):'';$('ex').hidden=$('sayE').hidden=!x.ex;$('next').textContent=Q.i+1<Q.ws.length?'次の問題':'結果を見る'}}
+function done(){gain();const n=Q.ws.length,m=Q.miss.length;$('sc').textContent=n-m;$('of').textContent=` / ${n}問正解`;$('msg').textContent=m?`正答率 ${Math.round((n-m)/n*100)}%。間違えた単語は復習待ちに入りました。続けて2回正解すると外れます。`:'全問正解です。';
+ $('retry').hidden=$('missBox').hidden=!m;$('miss').innerHTML=Q.miss.map(w=>row(by[w])).join('')}
+let shown=100,swap=()=>{};
+function list(){segs();const q=$('q').value.trim().toLowerCase(),r=all.filter(x=>F[set.filter](x)&&(x.w+x.ja).toLowerCase().includes(q)).sort((a,b)=>a.w<b.w?-1:1);$('hits').textContent=r.length+'語';$('rows').innerHTML=r.slice(0,shown).map(row).join('');$('more').hidden=r.length<=shown}
+function draw(){$('autoBox').hidden=!canSay();for(const v of['home','quiz','done','list','prog2'])$(v).hidden=v!==view;$('nav').textContent=view==='home'?'単語一覧':view==='quiz'?'やめる':'戻る';({home,quiz,done,list,prog2})[view]()}
+$('nav').onclick=()=>go(view==='home'?'list':'home');
+$('start').onclick=()=>{const p=shuf(all.filter(F[set.scope]));const wide=['all','book','mybook'].includes(set.scope);if(wide)p.sort((a,b)=>rev(b)-rev(a)||ok(a)-ok(b)||fresh(b)-fresh(a));
+ // 全部から・本の単語・範囲を選ぶ: 復習待ちは最大3割、残りは未習得を優先
+ let ws=p.map(x=>x.w);const n=+set.count;if(wide){const R=p.filter(rev),O=p.filter(x=>!rev(x)),k=Math.max(Math.min(R.length,Math.floor(n*.3)),n-O.length);ws=shuf([...R.slice(0,k),...O.slice(0,n-k)]).map(x=>x.w)}
+ begin(ws.slice(0,n))};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(b.dataset.w)};
+$('skip').onclick=()=>answer('');$('next').onclick=next;$('retry').onclick=()=>begin(shuf(Q.miss));$('again').onclick=()=>go('home');$('q').oninput=()=>{shown=100;list()};$('range').onchange=e=>{set.range=e.target.value;local();draw()};$('day').onchange=e=>{set.day=e.target.value;local();draw()};$('more').onclick=()=>{shown+=200;list()};
+document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(b){set[s.dataset.k]=b.dataset.v;shown=100;local();draw()}});
+$('sayQ').innerHTML=$('sayW').innerHTML=ICON+'発音';$('sayE').innerHTML=ICON+'例文';
+$('sayQ').onclick=$('sayW').onclick=e=>say(Q.ws[Q.i],e.currentTarget);$('sayE').onclick=e=>say(plain(by[Q.ws[Q.i]]),e.currentTarget);
+$('rows').onclick=$('miss').onclick=e=>{const b=e.target.closest('[data-say]'),k=e.target.closest('[data-star]');if(b)say(b.dataset.say,b);if(k)flip(k.dataset.star)};
+$('pgRange').onclick=e=>{const g=groups[e.target.closest('[data-g]')?.dataset.g];if(g){set.scope=g.scope;set[g.at]=g.k;local();go('home')}};
+$('starQ').innerHTML=STAR;$('starQ').onclick=()=>flip(Q.ws[Q.i]);
+let arm=0;$('reset').onclick=()=>{if(!arm){$('reset').textContent='もう一度押すと、すべての記録を消します';arm=setTimeout(()=>{arm=0;$('reset').textContent='記録を消して最初から'},4000);return}
+ clearTimeout(arm);arm=0;$('reset').textContent='記録を消して最初から';rec={v:1,reset:Date.now(),w:{},s:rec.s||{}};save();push();draw()};
+addEventListener('keydown',e=>{if(view==='quiz'&&!e.repeat&&/^[1-4]$/.test(e.key))$('opts').children[e.key-1]?.click()});
+addEventListener('visibilitychange',()=>document.hidden&&(hush(),push()));
+const hot=window.claude?.hot,boot=d=>{if(d?.Q&&d.Q.ws.every(w=>by[w])){Q=d.Q;view=d.view}else if(['list','prog2'].includes(d?.view))view=d.view;draw()};
+hot?.snapshot?.(()=>({Q,view}));hot?.ready?hot.ready(boot):boot(hot?.data);
+(async()=>{try{tts=await window.claude?.use?.('tts')||null;if(tts&&!synth)draw()}catch{}})();
+(async()=>{note('記録はこの端末に保存されます。');try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user&&await user.id();if(!id)return;
+ ref=db.doc('data/users/'+id+'/progress');dirty=true;await push();if(['home','list','prog2'].includes(view))draw()}catch{}})();
+// ホーム画面に置いたときの更新。新しい版の準備ができたら、テスト中でないときに切り替える
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let reg=null,done=false;
+ swap=()=>{if(view!=='quiz'&&view!=='done')reg?.waiting?.postMessage('go')};
+ sw.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+ sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;const see=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed'&&sw.controller)swap()});see(r.installing);r.addEventListener('updatefound',()=>see(r.installing));if(sw.controller)swap()}).catch(()=>{});
+ addEventListener('visibilitychange',()=>{if(!document.hidden)reg?.update().catch(()=>{})})}
+navigator.storage?.persist?.().catch(()=>{});
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)note('ホーム画面に追加して、そのアイコンから開いてください。ブラウザで開いたときとは、記録が別になります。');
+}</script></body></html>
