@@ -71,6 +71,9 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
 .tip{margin:12px 0 0;font-size:15px}
 .ch{position:relative;height:168px;margin:14px 0 26px 34px;display:flex;align-items:flex-end;gap:4px;border-bottom:1.5px solid var(--sub)}.ch hr{overflow:visible;position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid var(--line)}.ch hr::before{content:attr(data-v);position:absolute;right:calc(100% + 6px);top:-9px;font-size:12px;line-height:18px;color:var(--sub)}
 .ch button{position:relative;flex:1;height:100%;min-height:0;padding:0;border:0;border-radius:4px 4px 0 0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.ch button i{display:block;flex:none;width:100%;max-width:26px;background:var(--c)}.ch button i:first-of-type{border-radius:4px 4px 0 0}.ch button[aria-pressed=true]{background:#0000000d}.ch button span{position:absolute;top:calc(100% + 5px);font-size:12px;font-weight:500;line-height:16px;color:var(--sub);white-space:nowrap}.ch button b{font-size:13px;line-height:16px}
+.cm{display:flex;align-items:center;justify-content:space-between;margin:10px 0 8px}.cm b{font-size:18px}.cm button{width:44px;padding:0;font-size:24px;line-height:1}.cm button:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal span{font-size:13px;color:var(--sub)}.cal button{min-height:48px;padding:3px 0;border:2px solid transparent;border-radius:8px;background:#f1f3f7;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.cal small{font-size:12px;font-weight:500}.cal b{font-size:15px;font-weight:900}.cal .yet{background:none;color:var(--sub)}.cal .l1{background:#d5f0e6}.cal .l2{background:#a3dcc8}.cal .l3{background:#5fc0a3}.cal .l4{background:#006f4e;color:#fff}.cal .now{border-color:var(--ink)}.cal .sel{outline:3px solid var(--g3);outline-offset:0}
+.read{margin:10px 0 4px;font-weight:700}
 .pg .row{margin-top:12px;justify-content:space-between}
 .rg button{display:block;width:100%;text-align:left;border-color:transparent;border-top-color:var(--line);border-radius:0;background:none;padding:12px 0}.rg .hd{display:flex;gap:10px;justify-content:space-between}.rg .hd span:last-child{flex:none}.rg .pb{height:10px;margin:6px 0 0}.rg .full{color:var(--ok)}
 #gain{margin:0 0 18px}#gain p{margin:4px 0 0}
@@ -116,7 +119,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
 <script src="words.js"></script><script src="snd.js"></script>
 <script>{
 // 更新のたびに番号と日付(日本時間)を変える
-const VERSION='10',UPDATED='2026年12月31日';
+const VERSION='11',UPDATED='2026年12月31日';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,ja,ex,yomi,tr,try_]=l.split('|'),y=s=>s?s.split(','):[];return{w,ja,ex,yomi:y(yomi),tr:tr?{ja:tr,yomi:y(try_)}:null,pos}}));
 for(const x of all)x.key=x.pos==='熟語'?'熟語':x.w[0].toUpperCase();
@@ -227,11 +230,18 @@ function chart(box,title,rows,foot,legend=''){const max=roof(Math.max(10,...rows
 const label=(d,i)=>i?`${d.getMonth()+1}月${d.getDate()}日`:'今日';
 // 伸び: その日の終わりの数。やらなかった日は前の日と同じ。前の版の日は数が残っていないので空ける
 function grow(){const c=split(all),ds=Object.keys(rec.d||{}).filter(k=>rec.d[k].o!==undefined).sort();return[...Array(14).keys()].reverse().map(i=>{const d=back(i),k=ds.filter(x=>x<=dayOf(d)).at(-1),x=i?rec.d?.[k]:c;return{d,v:x?[[x.h,'g2'],[x.o,'g1']]:[],t:x?`${label(d,i)}: 覚えた ${x.o}語・あと1回 ${x.h}語`:`${label(d,i)}: 記録なし`}})}
-function pgHome(){const h=nearN();$('pgHome').innerHTML=head()+(h?`<p class="tip">「あと1回」の${h}語は、もう1回正解すると「覚えた」になります。</p>`:'')+`<div class="row"><strong>${dayText()}</strong><button id="toProg">グラフを見る</button></div>`;$('toProg').onclick=()=>go('prog2')}
-function prog2(){const m=studied();
+function pgHome(){const h=nearN();$('pgHome').innerHTML=head()+(h?`<p class="tip">「あと1回」の${h}語は、もう1回正解すると「覚えた」になります。</p>`:'')+`<div class="row"><strong>${dayText()}</strong><button id="toProg">グラフとカレンダーを見る</button></div>`;$('toProg').onclick=()=>go('prog2')}
+// カレンダー。mon=何か月前か。色は問題数が多いほど濃い
+let mon=0;const LV=[1,10,30,60],lv=n=>LV.filter(x=>n>=x).length;
+function calendar(){const m=studied(),now=back(0),a=new Date(now.getFullYear(),now.getMonth()-mon,1,12),y=a.getFullYear(),mo=a.getMonth(),last=new Date(y,mo+1,0).getDate(),first=Object.keys(m).sort()[0]||'9999',today=dayOf(now),
+ cells=[...Array(last).keys()].map(i=>{const k=dayOf(new Date(y,mo,i+1,12)),n=m[k]||0;return{k,n,i:i+1}}),did=cells.filter(c=>c.n),text=c=>{const k=rec.d?.[c.k]?.k||0;return`${c.k===today?'今日':`${mo+1}月${c.i}日`}: ${c.n?`${c.n}問${k?`・新しく${k}語覚えた`:''}`:c.k>today?'これから':'学習なし'}`};
+ $('pgDays').innerHTML=`<h2>学習カレンダー</h2><strong>${dayText()}</strong><div class="cm"><button aria-label="前の月" ${dayOf(new Date(y,mo,0,12))<first?'disabled':''}>‹</button><b>${y}年${mo+1}月</b><button aria-label="次の月" ${mon?'':'disabled'}>›</button></div><div class="cal">${[...'日月火水木金土'].map(w=>`<span>${w}</span>`).join('')}${cells.map((c,i)=>`<button class="l${lv(c.n)}${c.k===today?' now':''}${c.k>today?' yet':''}" ${i?'':`style="grid-column:${a.getDay()+1}"`} aria-label="${text(c)}"><small>${c.i}</small><b>${c.n||''}</b></button>`).join('')}</div><p class="read" aria-live="polite">${did.length?`この月は${did.length}日・${did.reduce((t,c)=>t+c.n,0)}問`:'この月の学習はまだありません'}</p><p class="sub">数字は、その日に答えた問題の数です。多い日ほど色が濃くなります。</p>`;
+ const b=$('pgDays').querySelectorAll('.cm button');b[0].onclick=()=>{mon++;calendar()};b[1].onclick=()=>{mon--;calendar()};
+ $('pgDays').querySelectorAll('.cal button').forEach((e,i)=>e.onclick=()=>{$('pgDays').querySelector('.read').textContent=text(cells[i]);$('pgDays').querySelectorAll('.cal button').forEach(x=>x.classList.toggle('sel',x===e))})}
+function prog2(){
  $('pgAll').innerHTML='<h2>いまの進み具合</h2>'+head()+`<p class="sub gap">${RULE}</p>`;
  chart($('pgGrow'),'覚えた単語の伸び',grow(),'棒を押すと、その日の数が出ます。','<p class="lg" style="margin-top:6px"><span style="--c:var(--g1)">覚えた</span><span style="--c:var(--g2)">あと1回</span></p>');
- chart($('pgDays'),'毎日の問題数',[6,5,4,3,2,1,0].map(i=>{const d=back(i),n=m[dayOf(d)]||0,k=rec.d?.[dayOf(d)]?.k||0;return{d,v:[[n,'g1']],n:n||'',t:`${label(d,i)}: ${n}問${k?`・新しく${k}語覚えた`:''}`}}),dayText());
+ mon=0;calendar();
  $('pgRange').innerHTML=`<h2>範囲ごとの達成度</h2><p class="sub" style="margin-bottom:8px">押すと、その範囲を選んで最初の画面に戻ります。</p><div class="rg">${groups.map((g,i)=>{const n=g.xs.filter(ok).length,t=g.xs.length;return`<button data-g="${i}"><span class="hd"><span>${esc(g.name)}</span><span class="${n===t?'full':''}">${n===t?'クリア':`${n} / ${t}語・${pct(n,t)}`}</span></span>${bar(g.xs)}</button>`}).join('')}</div>`}
 function gain(){const n=okN()-(Q.k0??okN()),h=new Set(Q.ws.filter(w=>near1(by[w]))).size,cl=Q.f0?full().filter(x=>!Q.f0.includes(x)):[];
  $('gain').innerHTML=cl.map(x=>`<p><strong>${esc(x)}をクリア</strong></p>`).join('')+(n>0?`<p><strong>覚えた単語が${n}語ふえました</strong></p>`:'')+(h?`<p><strong>「あと1回」になった単語 ${h}語</strong>(もう1回正解すると「覚えた」になります)</p>`:'')+'<div class="gap"></div>'+head()}
