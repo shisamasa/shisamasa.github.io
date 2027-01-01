@@ -116,7 +116,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
 <script src="words.js"></script><script src="snd.js"></script>
 <script>{
 // 更新のたびに番号と日付(日本時間)を変える
-const VERSION='1',UPDATED='2027年1月1日';
+const VERSION='2',UPDATED='2027年1月1日';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,py,ja,ex,exp,tr,kan]=l.split('|');return{w,py,ja,ex,exp,tr:tr?{ja:tr}:null,kan,pos}}));
 $('ver').textContent=`バージョン${VERSION}(${UPDATED}更新)`;
@@ -295,4 +295,17 @@ if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.contro
  addEventListener('visibilitychange',()=>{if(!document.hidden)reg?.update().catch(()=>{})})}
 navigator.storage?.persist?.().catch(()=>{});
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)note('ホーム画面に追加して、そのアイコンから開いてください。ブラウザで開いたときとは、記録が別になります。');
+// 家族に見せる: 名前とこのアプリの結果を文にして送る。結果はリンクの#より後ろに入れるので、サーバーには送られない。開くと ../kazoku/ に並ぶ
+const FAM='kazoku-name',APPNAME=document.title.replace(/ ?単語テスト$/,''),famName=()=>{try{return localStorage.getItem(FAM)||''}catch{return $('famN').value.trim()}};
+$('home').insertAdjacentHTML('beforeend',`<form class="card pg" id="fam" style="margin-top:22px"><h2>家族に結果を送る</h2><label for="famN">ニックネーム</label><input id="famN" maxlength="10" autocomplete="off" style="width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px"><div class="row"><button class="main">結果を送る</button></div><p class="sub gap" id="famT" role="status">LINEなどで送れます。届いたリンクを開くと、家族の結果が並びます。</p></form>`);
+$('again').insertAdjacentHTML('afterend','<button id="famD">家族に結果を送る</button>');$('famN').value=famName();
+const famData=()=>{const m=studied();let wk=0;for(let i=0;i<7;i++)wk+=m[dayOf(back(i))]||0;const c=split(all);return[famName(),KEY,Date.now(),total,c.o,c.h,c.m,m[dayOf(back(0))]||0,wk,streak(m)]};
+const famLink=a=>new URL('../kazoku/',location.href).href.split('#')[0]+'#'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([a])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function famSend(){const n=$('famN').value.normalize('NFKC').trim(),say=t=>{$('famT').textContent=t};
+ if(!n){if(view!=='home')go('home');say('先にニックネームを入れてください。');$('fam').scrollIntoView({block:'center'});$('famN').focus({preventScroll:true});return}
+ $('famN').value=n;try{localStorage.setItem(FAM,n)}catch{}
+ const a=famData();a[0]=n;const text=`${n}の${APPNAME}\n正解できた ${pct(a[4]+a[5],total)}(${a[4]+a[5]} / ${total}語)\n覚えた ${a[4]}語\n今日 ${a[7]}問、7日間で ${a[8]}問\n\n家族の結果を見る\n${famLink(a)}`;
+ if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+ let t='結果をコピーしました。LINEなどに貼り付けて送ってください。';try{await navigator.clipboard.writeText(text)}catch{t='送る画面を開けませんでした。もう一度押してください。'}say(t);if(view==='done')$('note').textContent=t}
+$('fam').onsubmit=e=>{e.preventDefault();famSend()};$('famD').onclick=famSend;
 }</script></body></html>
