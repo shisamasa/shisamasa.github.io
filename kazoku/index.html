@@ -11,10 +11,10 @@ main{max-width:600px;margin:auto;padding:32px 16px 48px}h1{font-size:26px;line-h
 .pb{display:flex;gap:2px;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}.pb i{min-width:3px;background:var(--c)}
 .sub{font-size:14px;color:var(--sub)}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:16px;font-size:14px}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
 button{font:inherit;font-weight:700;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:#fff;padding:8px 16px;cursor:pointer}
-#send{background:var(--ink);border-color:var(--ink);color:#fff;font-size:18px;padding:12px 28px}.del{font-size:14px;font-weight:500}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
+#send{background:var(--ink);border-color:var(--ink);color:#fff;font-size:18px;padding:12px 28px}.del{font-size:14px;font-weight:500}details{margin-top:20px}summary{padding:10px 0;cursor:pointer}#names{display:flex;flex-wrap:wrap;gap:10px}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
 </style></head><body><main><h1>家族の進み具合</h1>
 <div class="key" id="key"><span style="--c:var(--g1)">覚えた</span><span style="--c:var(--g2)">あと1回で覚える</span><span style="--c:var(--g3)">間違えた</span><span style="--c:var(--line)">まだ</span></div>
-<div id="list"></div><button id="send">みんなの結果をまとめて送る</button><p class="sub" id="msg" role="status" style="margin-top:12px"></p></main>
+<div id="list"></div><button id="send">みんなの結果をまとめて送る</button><p class="sub" id="msg" role="status" style="margin-top:12px"></p><details id="rm"><summary class="sub">使わなくなった人を一覧から消す</summary><div id="names"></div></details></main>
 <script>
 // 1件 = [名前,アプリ,送った時刻,全部,覚えた,あと1回,間違えた,今日,7日間,連続日数]。同じ名前とアプリは新しいほうを残す
 // 中身はリンクの#より後ろとこの端末だけにあり、サーバーには送らない。リンクは誰でも作れるので、形の合わないものは捨てる
@@ -33,8 +33,9 @@ function keep(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch{}history.r
 function app(a){const[,k,t,n,o,h,m,td,wk,st]=a,seg=(v,g)=>v?`<i style="width:${v/n*100}%;--c:var(--${g})"></i>`:'';
  return`<div class="app"><div class="hd"><h3>${APPS[k]}</h3><b>${pct(o+h,n)}</b></div><div class="pb" role="img" aria-label="覚えた${o}語、あと1回${h}語、間違えた${m}語、まだ${n-o-h-m}語">${seg(o,'g1')}${seg(h,'g2')}${seg(m,'g3')}</div><p>正解できた ${o+h} / ${n}語、覚えた ${o}語</p><p>${new Date().toDateString()===new Date(t).toDateString()?'今日':day(t)} ${td}問、7日間で ${wk}問${st?`、連続${st}日`:''}</p><p class="sub">${when(t)}に送信</p></div>`}
 function draw(){const who=[...new Set(L.map(a=>a[0]))],order=Object.keys(APPS);$('key').hidden=$('send').hidden=!L.length;
- $('list').innerHTML=who.map((w,i)=>`<section class="card"><div class="hd"><h2>${esc(w)}</h2><button class="del" data-i="${i}" aria-label="${esc(w)}を一覧から外す">外す</button></div>${L.filter(a=>a[0]===w).sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1])).map(app).join('')}</section>`).join('')||'<div class="card"><p>まだ誰の結果もありません。単語テストの「結果を送る」で届いたリンクを開くと、ここに並びます。</p></div>';
- document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const w=who[b.dataset.i];if(confirm(`${w}の結果をこの一覧から外しますか?`)){L=L.filter(a=>a[0]!==w);keep()}})}
+ $('rm').hidden=!L.length;$('names').innerHTML=who.map((w,i)=>`<button class="del" data-i="${i}">${esc(w)}を一覧から消す</button>`).join('');
+ $('list').innerHTML=who.map(w=>`<section class="card"><div class="hd"><h2>${esc(w)}</h2></div>${L.filter(a=>a[0]===w).sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1])).map(app).join('')}</section>`).join('')||'<div class="card"><p>まだ誰の結果もありません。単語テストの「結果を送る」で届いたリンクを開くと、ここに並びます。</p></div>';
+ document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const w=who[b.dataset.i];if(confirm(`${w}の結果をこの一覧から消しますか? ${w}の学習の記録は消えません。`)){L=L.filter(a=>a[0]!==w);keep()}})}
 function open_(){L=merge(stored(),dec(location.hash.slice(1)));keep()}
 $('send').onclick=async()=>{const who=[...new Set(L.map(a=>a[0]))],text=`家族の進み具合(${who.length}人)\n${location.origin+location.pathname}#${enc(L)}`;
  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}

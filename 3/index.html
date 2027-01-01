@@ -116,7 +116,7 @@ select{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px s
 <script src="words.js"></script><script src="snd.js"></script>
 <script>{
 // 更新のたびに番号と日付(日本時間)を変える
-const VERSION='15',UPDATED='2027年1月1日';
+const VERSION='16',UPDATED='2027年1月1日';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=Object.entries(WORDS).flatMap(([pos,t])=>t.trim().split('\n').map(l=>{const[w,ja,ex,yomi,tr,try_]=l.split('|'),y=s=>s?s.split(','):[];return{w,ja,ex,yomi:y(yomi),tr:tr?{ja:tr,yomi:y(try_)}:null,pos}}));
 for(const x of all)x.key=x.pos==='熟語'?'熟語':x.w[0].toUpperCase();
@@ -295,4 +295,30 @@ async function famSend(){const n=$('famN').value.normalize('NFKC').trim(),say=t=
  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
  let t='結果をコピーしました。LINEなどに貼り付けて送ってください。';try{await navigator.clipboard.writeText(text)}catch{t='送る画面を開けませんでした。もう一度押してください。'}say(t);if(view==='done')$('note').textContent=t}
 $('fam').onsubmit=e=>{e.preventDefault();famSend()};$('famD').onclick=famSend;
+// 自動で一覧: hub.txt に置き場所(hub.gs)のURLがあるときだけ動く。合言葉を1回入れると、テストのたびに結果を送り、家族の分を受け取って並べる
+const HUB='https://script.google.com/macros/s/AKfycbxuhfmSR-kQ7pjNlpWpDwUo1gie2CDNQkFPjK-50cLlz1f76dHitPNi6s8CJzJtcZ84/exec',HK='kazoku-key',HL='kazoku-seen',HN={'eiken-3':'英検3級','eiken-p1':'英検準1級','chinese-1':'中国語'};
+if(HUB){const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};let key=get(HK,''),last=0,going=false,again=false,err='';
+ const fits=a=>Array.isArray(a)&&a.length===10&&typeof a[0]==='string'&&a[0].length<=10&&Object.hasOwn(HN,a[1])&&a.slice(2).every(n=>Number.isSafeInteger(n)&&n>=0)&&a[3]>0&&a[4]+a[5]+a[6]<=a[3];
+ let list=[];try{list=JSON.parse(get(HL,'[]')).filter(fits)}catch{}
+ const box='width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px';
+ $('fam').insertAdjacentHTML('beforebegin',`<section class="card pg" id="hub" style="margin-top:22px"><h2>家族の進み具合</h2><form id="hubF"><p style="margin:0 0 10px">ニックネームと家族の合言葉を1回入れると、テストをするたびに家族の結果がここに並びます。</p><label for="hubN">ニックネーム</label><input id="hubN" maxlength="10" autocomplete="off" style="${box}"><label for="hubK" style="display:block;margin-top:10px">家族の合言葉</label><input id="hubK" autocomplete="off" autocapitalize="off" spellcheck="false" style="${box}"><div class="row"><button class="main">家族とつなぐ</button></div></form><div id="hubL"></div><p class="sub gap" id="hubT" role="status"></p><div class="row" id="hubB"><button type="button" id="hubR">最新にする</button><button type="button" id="hubC">名前や合言葉を変える</button></div><details id="hubD" class="gap"><summary class="sub" style="padding:10px 0;cursor:pointer">使わなくなった人を一覧から消す</summary><div class="row" id="hubX"></div></details></section>`);
+ const MSG={key:'合言葉が違います。もう一度入れてください。',wait:'合言葉の間違いが続いたので、10分ほど待ってからやり直してください。',setup:'置き場所の合言葉がまだ決まっていません。',net:'つながりませんでした。電波のある所で開くと、自動でやり直します。'};
+ const time=t=>{const d=new Date(t),n=dayOf(t)===dayOf(Date.now())?'今日':`${d.getMonth()+1}月${d.getDate()}日`;return[n,`${n} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`]};
+ const one=a=>{const[,k,t,n,o,h,m,td,wk,st]=a,seg=(v,g)=>v?`<i style="width:${v/n*100}%;--c:var(--${g})"></i>`:'';return`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span>${HN[k]}</span><b style="font-size:20px">${pct(o+h,n)}</b></div><div class="pb" style="margin:4px 0" role="img" aria-label="覚えた${o}語、あと1回${h}語、間違えた${m}語、まだ${n-o-h-m}語">${seg(o,'g1')}${seg(h,'g2')}${seg(m,'g3')}</div><p class="sub">覚えた ${o}語 / ${n}語<br>${time(t)[0]} ${td}問、7日間で ${wk}問${st?`、連続${st}日`:''}<br>${time(t)[1]}の記録</p></div>`};
+ const show=()=>{const who=[...new Set(list.map(a=>a[0]))];$('hubF').hidden=!!key;$('hubL').hidden=$('hubB').hidden=!key;$('hubT').textContent=err;
+  $('hubL').innerHTML=who.map((w,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong style="font-size:18px;overflow-wrap:anywhere">${esc(w)}</strong>${w===famName()?'<span class="sub">自分</span>':''}</div>${list.filter(a=>a[0]===w).map(one).join('')}</div>`).join('');
+  $('hubD').hidden=!key||!who.some(w=>w!==famName());$('hubX').innerHTML=who.map((w,i)=>w===famName()?'':`<button type="button" data-i="${i}">${esc(w)}を一覧から消す</button>`).join('');
+  $('hubX').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const w=who[b.dataset.i];if(confirm(`${w}の結果を、家族みんなの一覧から消しますか? ${w}の学習の記録は消えません。次にテストをすると、また並びます。`))sync(true,w)})};
+ async function sync(now,del){if(!key||!famName()||(!now&&Date.now()-last<6e4))return;if(going){again=now||again;return}going=true;last=Date.now();
+  try{const r=await fetch(HUB,{method:'POST',credentials:'omit',body:JSON.stringify({key,put:famData(),...(del&&{del})}),signal:AbortSignal.timeout?.(25e3)}),d=await r.json();
+   if(Array.isArray(d.list)){list=d.list.filter(fits);err='';put(HL,JSON.stringify(list))}else{err=MSG[d.error]||MSG.net;if(d.error==='key'){key='';put(HK,'')}}}
+  catch{err=MSG.net}
+  going=false;show();if(again){again=false;sync(true)}}
+ $('hubN').value=famName();
+ $('hubF').onsubmit=e=>{e.preventDefault();const n=$('hubN').value.normalize('NFKC').trim(),k=$('hubK').value.trim();if(!n||!k){err=n?'合言葉を入れてください。':'ニックネームを入れてください。';show();$(n?'hubK':'hubN').focus();return}
+  put(FAM,n);$('famN').value=n;key=k;put(HK,k);err='つないでいます。';show();sync(true)};
+ $('hubR').onclick=()=>{err='読みこんでいます。';show();sync(true)};$('hubC').onclick=()=>{$('hubN').value=famName();$('hubK').value=key;key='';put(HK,'');err='';show()};
+ // テストが終わったら送る。最初の画面に戻ったとき、開き直したとき、電波が戻ったときは、1分に1回まで
+ const go0=go;go=v=>{go0(v);if(v==='done')sync(true);else if(v==='home')sync()};addEventListener('online',()=>sync(true));addEventListener('visibilitychange',()=>{if(!document.hidden&&view!=='quiz')sync()});
+ show();sync()}
 }</script></body></html>
