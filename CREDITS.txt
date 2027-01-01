@@ -3,3 +3,4 @@
 例文: Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, Apache License 2.0)。
 どちらも合成したあと、前後の無音を切り、音量をそろえています。
 文字の形: Zen Kaku Gothic New (SIL Open Font License 1.1、FONT-LICENSE.txt)。
+中国語の単語と例文: Kokoro-82M-v1.1-zh (https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh, Apache License 2.0)。
